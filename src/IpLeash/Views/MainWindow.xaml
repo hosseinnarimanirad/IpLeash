@@ -9,7 +9,7 @@
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="IpLeash"
         Icon="pack://application:,,,/IpLeash;component/Assets/ipleash.ico"
-        Height="860" Width="860" MinHeight="620" MinWidth="720"
+        Height="680" Width="860" MinHeight="620" MinWidth="720"
         Background="{StaticResource PageBackgroundBrush}"
         FontFamily="{StaticResource UiFont}"
         TextOptions.TextFormattingMode="Ideal"
