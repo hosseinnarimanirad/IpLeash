@@ -9,7 +9,7 @@
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="IpLeash"
         Icon="pack://application:,,,/IpLeash;component/Assets/ipleash.ico"
-        Height="950" Width="860" MinHeight="680" MinWidth="720"
+        Height="860" Width="860" MinHeight="620" MinWidth="720"
         Background="{StaticResource PageBackgroundBrush}"
         FontFamily="{StaticResource UiFont}"
         TextOptions.TextFormattingMode="Ideal"
@@ -33,10 +33,8 @@
             <RowDefinition Height="Auto" />   <!-- elevation warning -->
             <RowDefinition Height="Auto" />   <!-- status banner -->
             <RowDefinition Height="Auto" />   <!-- network -->
-            <!-- The app list is the working area, so it takes the lion's share of the space that
-                 is left and the log keeps only what it needs to stay useful. -->
-            <RowDefinition Height="4*" MinHeight="200" />  <!-- app list -->
-            <RowDefinition Height="*" MinHeight="104" />   <!-- log -->
+            <!-- Applications and Activity share one tabbed card, which takes all that is left. -->
+            <RowDefinition Height="*" MinHeight="220" />
         </Grid.RowDefinitions>
 
         <!-- ============================ Header ============================ -->
@@ -104,39 +102,53 @@
         <!-- ============================ Network ============================ -->
         <Border Grid.Row="3" Style="{StaticResource Card}">
             <StackPanel>
-                <Grid>
-                    <TextBlock Text="Network" Style="{StaticResource SectionHeader}" />
+                <Grid Margin="0,0,0,12">
+                    <TextBlock Text="Network" Style="{StaticResource SectionHeader}" Margin="0"
+                               VerticalAlignment="Center" />
 
-                    <!-- Eye toggle. Drawn rather than set in an icon font so it does not depend on
-                         which Segoe icon set the machine happens to have. -->
-                    <!-- GhostButton, not IconButton: IconButton goes red on hover because it is
-                         the style for the destructive remove buttons, and this toggle is neither
-                         destructive nor irreversible. -->
-                    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,0,0"
-                            Style="{StaticResource GhostButton}"
-                            Padding="8,0" Height="{StaticResource SmallControlHeight}"
-                            Command="{Binding ToggleHideIpsCommand}"
-                            ToolTip="{Binding HideIpsToolTip}">
-                        <Canvas Width="18" Height="14">
-                            <Path Data="M 1,7 C 4.5,2 13.5,2 17,7 C 13.5,12 4.5,12 1,7 Z"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                  StrokeThickness="1.3" />
-                            <Ellipse Canvas.Left="6.6" Canvas.Top="4.6" Width="4.8" Height="4.8"
-                                     Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                            <!-- The slash only appears once addresses are actually hidden. -->
-                            <Line X1="2" Y1="12.5" X2="16" Y2="1.5"
-                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  Visibility="{Binding DataContext.HideIps,
-                                                       RelativeSource={RelativeSource AncestorType=Window},
-                                                       Converter={StaticResource BoolToVis}}" />
-                        </Canvas>
-                    </Button>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <!-- The poll interval applies to both lock modes, so it sits with the section
+                             header rather than in the lock row, which keeps that row to one line. -->
+                        <TextBlock Text="Check every" Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBox Width="46" Style="{StaticResource Field}"
+                                 Height="{StaticResource SmallControlHeight}" Padding="6,0"
+                                 HorizontalContentAlignment="Center"
+                                 FontSize="{StaticResource FontSizeSmall}"
+                                 IsEnabled="{Binding IsMonitoring, Converter={StaticResource InverseBool}}"
+                                 Text="{Binding PollSeconds, UpdateSourceTrigger=PropertyChanged,
+                                                ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}" />
+                        <TextBlock Text="sec" Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center" Margin="6,0,10,0" />
+
+                        <!-- Eye toggle. Drawn rather than set in an icon font so it does not depend on
+                             which Segoe icon set the machine happens to have. -->
+                        <!-- GhostButton, not IconButton: IconButton goes red on hover because it is
+                             the style for the destructive remove buttons, and this toggle is neither
+                             destructive nor irreversible. -->
+                        <Button Style="{StaticResource GhostButton}" Margin="0"
+                                Padding="8,0" Height="{StaticResource SmallControlHeight}"
+                                Command="{Binding ToggleHideIpsCommand}"
+                                ToolTip="{Binding HideIpsToolTip}">
+                            <Canvas Width="18" Height="14">
+                                <Path Data="M 1,7 C 4.5,2 13.5,2 17,7 C 13.5,12 4.5,12 1,7 Z"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.3" />
+                                <Ellipse Canvas.Left="6.6" Canvas.Top="4.6" Width="4.8" Height="4.8"
+                                         Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                <!-- The slash only appears once addresses are actually hidden. -->
+                                <Line X1="2" Y1="12.5" X2="16" Y2="1.5"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Visibility="{Binding DataContext.HideIps,
+                                                           RelativeSource={RelativeSource AncestorType=Window},
+                                                           Converter={StaticResource BoolToVis}}" />
+                            </Canvas>
+                        </Button>
+                    </StackPanel>
                 </Grid>
 
-                <!-- Public IP, local adapters and system proxy, side by side.
-                     Keeping all three on one row is what frees the vertical space the
-                     monitored-applications list needs. -->
+                <!-- Public IP, local adapters and system proxy, side by side. -->
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MinWidth="170" />
@@ -259,47 +271,47 @@
                     </Border>
                 </Grid>
 
-                <Separator Margin="0,14,0,12" Background="{StaticResource BorderBrush}" />
+                <Separator Margin="0,12,0,10" Background="{StaticResource BorderBrush}" />
 
-                <!-- Lock mode, and the poll interval that applies to both modes -->
-                <Grid Margin="0,0,0,10">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Lock to" Style="{StaticResource FieldLabel}" Margin="0,0,12,0" />
-                        <RadioButton GroupName="MatchMode" Content="Exact IP" Margin="0,0,16,0"
-                                     Style="{StaticResource ThemedRadioButton}"
-                                     IsEnabled="{Binding IsMonitoring, Converter={StaticResource InverseBool}}"
-                                     IsChecked="{Binding MatchMode, Converter={StaticResource EnumToBool},
-                                                         ConverterParameter=ExactIp}"
-                                     ToolTip="Allow only one specific public address." />
-                        <RadioButton GroupName="MatchMode" Content="Country"
-                                     Style="{StaticResource ThemedRadioButton}"
-                                     IsEnabled="{Binding IsMonitoring, Converter={StaticResource InverseBool}}"
-                                     IsChecked="{Binding MatchMode, Converter={StaticResource EnumToBool},
-                                                         ConverterParameter=Country}"
-                                     ToolTip="Allow any public address that geolocates to the chosen country." />
-                    </StackPanel>
+                <!-- Lock target: mode switch, the value for that mode and its actions, on one line. -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <TextBlock Text="Check every" Style="{StaticResource FieldLabel}" Margin="0,0,10,0" />
-                        <TextBox Width="72" Style="{StaticResource Field}"
-                                 IsEnabled="{Binding IsMonitoring, Converter={StaticResource InverseBool}}"
-                                 Text="{Binding PollSeconds, UpdateSourceTrigger=PropertyChanged,
-                                                ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}" />
-                        <TextBlock Text="sec" Style="{StaticResource FieldLabel}" Margin="8,0,0,0" />
-                    </StackPanel>
-                </Grid>
+                    <TextBlock Grid.Column="0" Text="Lock to" Style="{StaticResource FieldLabel}"
+                               Margin="0,0,10,0" />
 
-                <!-- Expected IP -->
-                <StackPanel Visibility="{Binding IsExactIpMode, Converter={StaticResource BoolToVis}}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Expected public IP" Style="{StaticResource FieldLabel}"
-                                   Margin="0,0,10,0" />
+                    <Border Grid.Column="1" Style="{StaticResource SegmentedTrack}" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton GroupName="MatchMode" Content="Exact IP"
+                                         Style="{StaticResource SegmentedRadio}"
+                                         IsEnabled="{Binding IsMonitoring, Converter={StaticResource InverseBool}}"
+                                         IsChecked="{Binding MatchMode, Converter={StaticResource EnumToBool},
+                                                             ConverterParameter=ExactIp}"
+                                         ToolTip="Allow only one specific public address." />
+                            <RadioButton GroupName="MatchMode" Content="Country"
+                                         Style="{StaticResource SegmentedRadio}"
+                                         IsEnabled="{Binding IsMonitoring, Converter={StaticResource InverseBool}}"
+                                         IsChecked="{Binding MatchMode, Converter={StaticResource EnumToBool},
+                                                             ConverterParameter=Country}"
+                                         ToolTip="Allow any public address that geolocates to the chosen country." />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- The value for the active mode: only one of these two is visible. -->
+                    <Grid Grid.Column="2">
                         <!-- The mask is an opaque overlay rather than a swapped-in value, so the
                              TextBox keeps its real Text and its validation the whole time. It is
                              hit-test-transparent, so clicking it lands in the box underneath,
                              which focuses it and drops the mask for editing. -->
-                        <Grid Width="170">
+                        <Grid Width="170"
+                              Visibility="{Binding IsExactIpMode, Converter={StaticResource BoolToVis}}">
                             <TextBox x:Name="ExpectedIpBox" Style="{StaticResource Field}"
+                                     ToolTip="Expected public IP"
                                      IsEnabled="{Binding IsMonitoring, Converter={StaticResource InverseBool}}"
                                      Text="{Binding ExpectedIp, UpdateSourceTrigger=PropertyChanged,
                                                     ValidatesOnNotifyDataErrors=True, NotifyOnValidationError=True}" />
@@ -328,30 +340,12 @@
                                 </Border.Style>
                             </Border>
                         </Grid>
-                        <Button Content="Use detected" Style="{StaticResource GhostButton}"
-                                Margin="8,0,0,0" Command="{Binding UseDetectedIpCommand}"
-                                ToolTip="Set the expected address to the public IP detected right now." />
-                        <Button Content="Save" Style="{StaticResource GhostButton}"
-                                Command="{Binding SaveExpectedTargetCommand}"
-                                ToolTip="Remember this address so it can be picked again later." />
-                    </StackPanel>
-
-                    <TextBlock Style="{StaticResource ErrorText}"
-                               Text="{Binding ElementName=ExpectedIpBox, Path=(Validation.Errors)[0].ErrorContent}"
-                               Visibility="{Binding ElementName=ExpectedIpBox, Path=(Validation.HasError),
-                                                    Converter={StaticResource BoolToVis}}" />
-                </StackPanel>
-
-                <!-- Expected country -->
-                <StackPanel Visibility="{Binding IsCountryMode, Converter={StaticResource BoolToVis}}">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Expected country" Style="{StaticResource FieldLabel}"
-                                   Margin="0,0,10,0" />
 
                         <!-- Not editable: with TextSearch on the name, typing "unit" still jumps
                              to United Kingdom, and the closed box keeps showing the flag. -->
-                        <ComboBox x:Name="ExpectedCountryBox" Width="240"
+                        <ComboBox x:Name="ExpectedCountryBox" Width="210"
                                   Style="{StaticResource FieldComboBox}"
+                                  Visibility="{Binding IsCountryMode, Converter={StaticResource BoolToVis}}"
                                   ItemsSource="{Binding Countries}"
                                   IsTextSearchEnabled="True" TextSearch.TextPath="Name"
                                   IsEnabled="{Binding IsMonitoring, Converter={StaticResource InverseBool}}"
@@ -370,29 +364,53 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
+                    </Grid>
 
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="6,0,0,0">
                         <Button Content="Use detected" Style="{StaticResource GhostButton}"
-                                Margin="8,0,0,0" Command="{Binding UseDetectedCountryCommand}"
+                                Command="{Binding UseDetectedIpCommand}"
+                                Visibility="{Binding IsExactIpMode, Converter={StaticResource BoolToVis}}"
+                                ToolTip="Set the expected address to the public IP detected right now." />
+                        <Button Content="Use detected" Style="{StaticResource GhostButton}"
+                                Command="{Binding UseDetectedCountryCommand}"
+                                Visibility="{Binding IsCountryMode, Converter={StaticResource BoolToVis}}"
                                 ToolTip="Lock to the country the current public IP is in." />
                         <Button Content="Save" Style="{StaticResource GhostButton}"
                                 Command="{Binding SaveExpectedTargetCommand}"
-                                ToolTip="Remember this country so it can be picked again later." />
-                    </StackPanel>
+                                ToolTip="Remember this target so it can be picked again later." />
 
+                        <!-- The country caveat used to take a full line; it now lives behind this mark. -->
+                        <Border Width="18" Height="18" CornerRadius="9" VerticalAlignment="Center"
+                                BorderBrush="{StaticResource WarningBrush}" BorderThickness="1.2"
+                                Background="{StaticResource WarningSubtleBrush}" Cursor="Help"
+                                Visibility="{Binding IsCountryMode, Converter={StaticResource BoolToVis}}"
+                                ToolTipService.InitialShowDelay="100"
+                                ToolTip="Country matching depends on a geolocation lookup, so it is a looser guarantee than an exact address. If the country cannot be determined, IpLeash blocks.">
+                            <TextBlock Text="!" FontWeight="Bold" FontSize="{StaticResource FontSizeTiny}"
+                                       Foreground="{StaticResource WarningBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Visibility="{Binding IsExactIpMode, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Style="{StaticResource ErrorText}"
+                               Text="{Binding ElementName=ExpectedIpBox, Path=(Validation.Errors)[0].ErrorContent}"
+                               Visibility="{Binding ElementName=ExpectedIpBox, Path=(Validation.HasError),
+                                                    Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsCountryMode, Converter={StaticResource BoolToVis}}">
                     <TextBlock Style="{StaticResource ErrorText}"
                                Text="{Binding ElementName=ExpectedCountryBox, Path=(Validation.Errors)[0].ErrorContent}"
                                Visibility="{Binding ElementName=ExpectedCountryBox, Path=(Validation.HasError),
                                                     Converter={StaticResource BoolToVis}}" />
-
-                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0"
-                               Text="Country matching depends on a geolocation lookup, so it is a looser guarantee than an exact address. If the country cannot be determined, IpLeash blocks." />
                 </StackPanel>
 
                 <!-- Saved target chips -->
-                <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
-                            Visibility="{Binding HasSavedTargets, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="Saved" Style="{StaticResource Caption}" VerticalAlignment="Center"
-                               Margin="0,0,10,0" />
+                <DockPanel Margin="0,8,0,0"
+                           Visibility="{Binding HasSavedTargets, Converter={StaticResource BoolToVis}}">
+                    <TextBlock DockPanel.Dock="Left" Text="Saved" Style="{StaticResource Caption}"
+                               VerticalAlignment="Top" Margin="0,5,10,0" />
                     <ItemsControl ItemsSource="{Binding SavedTargets}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -446,230 +464,315 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </StackPanel>
+                </DockPanel>
             </StackPanel>
         </Border>
 
-        <!-- ============================ Monitored applications ============================ -->
-        <Border Grid.Row="4" Style="{StaticResource Card}">
+        <!-- ================= Applications / Activity (one tabbed card) ================= -->
+        <Border Grid.Row="4" Style="{StaticResource Card}" Margin="0" Padding="16,4,16,12">
             <DockPanel>
-                <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
-                    <TextBlock Text="Monitored applications" Style="{StaticResource SectionHeader}"
-                               VerticalAlignment="Center" Margin="0" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="Detect Claude" Style="{StaticResource SecondaryButton}"
-                                Padding="12,5" MinWidth="0" FontSize="{StaticResource FontSizeSmall}"
+                <!-- Tab strip, with the add-app toolbar on the right while Applications is shown. -->
+                <Grid DockPanel.Dock="Top" Height="40">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="AppsTab" GroupName="MainTabs" IsChecked="True"
+                                     Style="{StaticResource TabHeaderRadio}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Applications" VerticalAlignment="Center" />
+                                <Border Style="{StaticResource CountBadge}">
+                                    <TextBlock Text="{Binding Apps.Count}" FontWeight="Normal"
+                                               FontSize="{StaticResource FontSizeTiny}"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Border>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="ActivityTab" GroupName="MainTabs" Content="Activity"
+                                     Style="{StaticResource TabHeaderRadio}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Visibility="{Binding IsChecked, ElementName=AppsTab, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Add" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <Button Content="Detect Claude" Style="{StaticResource ToolbarButton}" Margin="8,0,0,0"
                                 Command="{Binding DetectKnownAppsCommand}"
                                 ToolTip="Finds Claude Code and Claude Desktop wherever they are installed on this machine." />
-                        <Button Content="From running process" Style="{StaticResource SecondaryButton}"
-                                Padding="12,5" MinWidth="0" FontSize="{StaticResource FontSizeSmall}"
-                                Command="{Binding AddFromRunningProcessCommand}" />
-                        <Button Content="Browse" Style="{StaticResource SecondaryButton}" Margin="0"
-                                Padding="12,5" MinWidth="0" FontSize="{StaticResource FontSizeSmall}"
-                                Command="{Binding AddByBrowseCommand}" />
+                        <Button Content="Running process…" Style="{StaticResource ToolbarButton}"
+                                Command="{Binding AddFromRunningProcessCommand}"
+                                ToolTip="Pick an executable from the processes running now." />
+                        <Button Content="Browse…" Style="{StaticResource ToolbarButton}"
+                                Command="{Binding AddByBrowseCommand}"
+                                ToolTip="Pick an executable file." />
                     </StackPanel>
                 </Grid>
+                <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource BorderBrush}"
+                        Margin="-16,0,-16,10" />
 
-                <Border DockPanel.Dock="Top" Style="{StaticResource InsetPanel}" Padding="14,12" Margin="0,0,0,4"
-                        Visibility="{Binding HasApps, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
-                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
-                               Text="No applications yet. “Detect Claude” finds Claude Code and Claude Desktop wherever they are installed on this system — useful because the install path differs from machine to machine." />
-                </Border>
+                <!-- Latest activity line, so a block or an error is never hidden behind the other tab.
+                     A RadioButton tied to the Activity tab: clicking it opens that tab, no code-behind. -->
+                <RadioButton DockPanel.Dock="Bottom" Cursor="Hand" Margin="0,8,0,0"
+                             IsChecked="{Binding IsChecked, ElementName=ActivityTab, Mode=TwoWay}"
+                             ToolTip="Open the Activity tab">
+                    <RadioButton.Style>
+                        <Style TargetType="RadioButton">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=AppsTab}" Value="False">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Log.Count}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </RadioButton.Style>
+                    <RadioButton.Template>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bd" Background="{StaticResource SurfaceMutedBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="{StaticResource ControlRadius}" Padding="10,5">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Log[0].TimestampText, FallbackValue=''}"
+                                               FontFamily="{StaticResource MonoFont}"
+                                               FontSize="{StaticResource FontSizeTiny}"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <TextBlock Grid.Column="1" TextTrimming="CharacterEllipsis"
+                                               FontSize="{StaticResource FontSizeSmall}"
+                                               VerticalAlignment="Center"
+                                               Foreground="{Binding Log[0].Level, Converter={StaticResource LogLevelToBrush}}">
+                                        <TextBlock.Text>
+                                            <MultiBinding Converter="{StaticResource MaskIp}" FallbackValue="">
+                                                <Binding Path="Log[0].Message" />
+                                                <Binding Path="HideIps" />
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBlock Grid.Column="2" Text="All activity ›" Margin="10,0,0,0"
+                                               FontSize="{StaticResource FontSizeTiny}"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </RadioButton.Template>
+                </RadioButton>
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
-                    <ItemsControl ItemsSource="{Binding Apps}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource InsetPanel}" Padding="12,10" Margin="0,0,0,8">
-                                    <StackPanel>
-                                        <!-- App header -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
+                <Grid>
+                    <!-- ===== Applications tab ===== -->
+                    <DockPanel Visibility="{Binding IsChecked, ElementName=AppsTab, Converter={StaticResource BoolToVis}}">
+                        <Border DockPanel.Dock="Top" Style="{StaticResource InsetPanel}" Padding="14,12"
+                                Visibility="{Binding HasApps, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                       Text="No applications yet. “Detect Claude” finds Claude Code and Claude Desktop wherever they are installed on this system — useful because the install path differs from machine to machine." />
+                        </Border>
 
-                                            <CheckBox Grid.Column="0" Style="{StaticResource ThemedCheckBox}"
-                                                      Margin="0,0,10,0" IsChecked="{Binding Enabled}"
-                                                      IsEnabled="{Binding DataContext.IsMonitoring,
-                                                                          RelativeSource={RelativeSource AncestorType=Window},
-                                                                          Converter={StaticResource InverseBool}}"
-                                                      ToolTip="Disabled apps stay in the list but are never blocked." />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Apps}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource InsetPanel}" Padding="8,5,6,6" Margin="0,0,0,6">
+                                            <StackPanel>
+                                                <!-- App header: everything about the app on one line. -->
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
 
-                                            <TextBox Grid.Column="1" Style="{StaticResource InlineField}"
-                                                     Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                                                     IsEnabled="{Binding DataContext.IsMonitoring,
-                                                                         RelativeSource={RelativeSource AncestorType=Window},
-                                                                         Converter={StaticResource InverseBool}}" />
+                                                    <CheckBox Grid.Column="0" Style="{StaticResource ThemedCheckBox}"
+                                                              Margin="2,0,6,0" IsChecked="{Binding Enabled}"
+                                                              IsEnabled="{Binding DataContext.IsMonitoring,
+                                                                                  RelativeSource={RelativeSource AncestorType=Window},
+                                                                                  Converter={StaticResource InverseBool}}"
+                                                              ToolTip="Disabled apps stay in the list but are never blocked." />
 
-                                            <Border Grid.Column="2" CornerRadius="{StaticResource PillRadius}"
-                                                    Padding="9,3" Margin="8,0" VerticalAlignment="Center">
-                                                <Border.Style>
-                                                    <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsBlocked}" Value="True">
-                                                                <Setter Property="Background" Value="{StaticResource DangerBrush}" />
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding IsPartiallyBlocked}" Value="True">
-                                                                <Setter Property="Background" Value="{StaticResource WarningBrush}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Border.Style>
-                                                <TextBlock Text="{Binding BlockStatusText}"
-                                                           FontSize="{StaticResource FontSizeTiny}" FontWeight="SemiBold">
-                                                    <TextBlock.Style>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsBlocked}" Value="True">
-                                                                    <Setter Property="Foreground" Value="White" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding IsPartiallyBlocked}" Value="True">
-                                                                    <Setter Property="Foreground" Value="White" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </TextBlock.Style>
-                                                </TextBlock>
-                                            </Border>
+                                                    <TextBox Grid.Column="1" Style="{StaticResource InlineField}"
+                                                             MinWidth="120" MaxWidth="260"
+                                                             ToolTip="Click to rename"
+                                                             Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                             IsEnabled="{Binding DataContext.IsMonitoring,
+                                                                                 RelativeSource={RelativeSource AncestorType=Window},
+                                                                                 Converter={StaticResource InverseBool}}" />
 
-                                            <Button Grid.Column="3" Content="Remove" Style="{StaticResource IconButton}"
-                                                    Padding="9,3"
-                                                    Command="{Binding DataContext.RemoveAppCommand,
-                                                                      RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    CommandParameter="{Binding}" />
-                                        </Grid>
+                                                    <TextBlock Grid.Column="2" Text="{Binding ProcessSummary}"
+                                                               Style="{StaticResource Caption}"
+                                                               VerticalAlignment="Center" Margin="8,0,0,0"
+                                                               TextTrimming="CharacterEllipsis" />
 
-                                        <TextBlock Text="{Binding ProcessSummary}" Style="{StaticResource Caption}"
-                                                   Margin="30,1,0,0" />
+                                                    <Border Grid.Column="3" CornerRadius="{StaticResource PillRadius}"
+                                                            Padding="9,2" Margin="8,0,4,0" VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{StaticResource SurfaceHoverBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsBlocked}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsPartiallyBlocked}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource WarningBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding BlockStatusText}"
+                                                                   FontSize="{StaticResource FontSizeTiny}" FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsBlocked}" Value="True">
+                                                                            <Setter Property="Foreground" Value="White" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsPartiallyBlocked}" Value="True">
+                                                                            <Setter Property="Foreground" Value="White" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
 
-                                        <TextBlock Text="One or more executables are missing — those rules would block nothing."
-                                                   Style="{StaticResource ErrorText}" Margin="30,3,0,0"
-                                                   Visibility="{Binding HasMissingExecutable, Converter={StaticResource BoolToVis}}" />
+                                                    <Button Grid.Column="4" Content="Remove" Style="{StaticResource IconButton}"
+                                                            Padding="8,0" ToolTip="Remove this application"
+                                                            Command="{Binding DataContext.RemoveAppCommand,
+                                                                              RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}" />
+                                                </Grid>
 
-                                        <!-- Executables with live PIDs -->
-                                        <ItemsControl ItemsSource="{Binding Executables}" Margin="30,8,0,0">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Border Background="{StaticResource SurfaceBrush}"
-                                                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                                                            CornerRadius="{StaticResource ControlRadius}"
-                                                            Padding="10,7" Margin="0,0,0,5">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*" />
-                                                                <ColumnDefinition Width="Auto" />
-                                                                <ColumnDefinition Width="Auto" />
-                                                            </Grid.ColumnDefinitions>
+                                                <TextBlock Text="One or more executables are missing — those rules would block nothing."
+                                                           Style="{StaticResource ErrorText}" Margin="26,1,0,0"
+                                                           Visibility="{Binding HasMissingExecutable, Converter={StaticResource BoolToVis}}" />
 
-                                                            <StackPanel Grid.Column="0">
-                                                                <StackPanel Orientation="Horizontal">
-                                                                    <TextBlock Text="{Binding FileName}"
-                                                                               Style="{StaticResource MonoText}" />
-                                                                    <Border Background="{StaticResource DangerSubtleBrush}"
-                                                                            CornerRadius="4" Padding="6,1" Margin="8,0,0,0"
+                                                <!-- Executables: one line each — name, folder, live PIDs. -->
+                                                <ItemsControl ItemsSource="{Binding Executables}" Margin="26,3,0,0">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Style="{StaticResource ListRow}" Padding="8,3,2,3" Margin="0"
+                                                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="2,0,0,0"
+                                                                    CornerRadius="0,4,4,0">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto" />
+                                                                        <ColumnDefinition Width="Auto" />
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="Auto" />
+                                                                        <ColumnDefinition Width="Auto" />
+                                                                    </Grid.ColumnDefinitions>
+
+                                                                    <TextBlock Grid.Column="0" Text="{Binding FileName}"
+                                                                               Style="{StaticResource MonoText}"
+                                                                               VerticalAlignment="Center" />
+                                                                    <Border Grid.Column="1" Background="{StaticResource DangerSubtleBrush}"
+                                                                            CornerRadius="4" Padding="6,1" Margin="6,0,0,0"
+                                                                            VerticalAlignment="Center"
                                                                             Visibility="{Binding Exists, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
                                                                         <TextBlock Text="missing" Foreground="{StaticResource DangerBrush}"
                                                                                    FontSize="{StaticResource FontSizeTiny}" />
                                                                     </Border>
-                                                                </StackPanel>
-                                                                <TextBlock Text="{Binding Directory}"
-                                                                           FontSize="{StaticResource FontSizeTiny}"
-                                                                           Foreground="{StaticResource TextMutedBrush}"
-                                                                           TextTrimming="CharacterEllipsis" />
-                                                            </StackPanel>
+                                                                    <TextBlock Grid.Column="2" Text="{Binding Directory}"
+                                                                               ToolTip="{Binding Path}"
+                                                                               FontSize="{StaticResource FontSizeTiny}"
+                                                                               Foreground="{StaticResource TextMutedBrush}"
+                                                                               VerticalAlignment="Center" Margin="10,0,0,0"
+                                                                               TextTrimming="CharacterEllipsis" />
 
-                                                            <Border Grid.Column="1" CornerRadius="4" Padding="7,2" Margin="10,0"
-                                                                    VerticalAlignment="Center">
-                                                                <Border.Style>
-                                                                    <Style TargetType="Border">
-                                                                        <Setter Property="Background" Value="Transparent" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                                                                                <Setter Property="Background" Value="{StaticResource SuccessSubtleBrush}" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </Border.Style>
-                                                                <TextBlock Text="{Binding PidText}"
-                                                                           FontSize="{StaticResource FontSizeTiny}"
-                                                                           FontFamily="{StaticResource MonoFont}">
-                                                                    <TextBlock.Style>
-                                                                        <Style TargetType="TextBlock">
-                                                                            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
-                                                                            <Style.Triggers>
-                                                                                <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                                                                                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
-                                                                                </DataTrigger>
-                                                                            </Style.Triggers>
-                                                                        </Style>
-                                                                    </TextBlock.Style>
-                                                                </TextBlock>
+                                                                    <Border Grid.Column="3" CornerRadius="4" Padding="7,1" Margin="10,0,4,0"
+                                                                            VerticalAlignment="Center">
+                                                                        <Border.Style>
+                                                                            <Style TargetType="Border">
+                                                                                <Setter Property="Background" Value="Transparent" />
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                                                        <Setter Property="Background" Value="{StaticResource SuccessSubtleBrush}" />
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </Border.Style>
+                                                                        <TextBlock Text="{Binding PidText}"
+                                                                                   FontSize="{StaticResource FontSizeTiny}"
+                                                                                   FontFamily="{StaticResource MonoFont}">
+                                                                            <TextBlock.Style>
+                                                                                <Style TargetType="TextBlock">
+                                                                                    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+                                                                                    <Style.Triggers>
+                                                                                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                                                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                                                        </DataTrigger>
+                                                                                    </Style.Triggers>
+                                                                                </Style>
+                                                                            </TextBlock.Style>
+                                                                        </TextBlock>
+                                                                    </Border>
+
+                                                                    <Button Grid.Column="4" Content="✕" Style="{StaticResource IconButton}"
+                                                                            Height="22" Padding="7,0"
+                                                                            ToolTip="Remove this executable"
+                                                                            Command="{Binding DataContext.RemoveExecutableCommand,
+                                                                                              RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                            CommandParameter="{Binding}" />
+                                                                </Grid>
                                                             </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
 
-                                                            <Button Grid.Column="2" Content="✕" Style="{StaticResource IconButton}"
-                                                                    ToolTip="Remove this executable"
-                                                                    Command="{Binding DataContext.RemoveExecutableCommand,
-                                                                                      RelativeSource={RelativeSource AncestorType=Window}}"
-                                                                    CommandParameter="{Binding}" />
-                                                        </Grid>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
-
-        <!-- ============================ Activity log ============================ -->
-        <Border Grid.Row="5" Style="{StaticResource Card}" Margin="0">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Activity" Style="{StaticResource SectionHeader}" />
-
-                <!-- An explicit ScrollViewer with horizontal scrolling disabled, rather than a
-                     ListBox: it guarantees items are measured against the real viewport width.
-                     Measured against infinite width instead, TextWrapping and the star column
-                     both go inert and long messages are silently clipped mid-sentence — which
-                     matters when the message is a failed-to-block diagnostic. -->
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding Log}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,2">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding TimestampText}"
-                                               FontFamily="{StaticResource MonoFont}"
-                                               FontSize="{StaticResource FontSizeTiny}"
-                                               Foreground="{StaticResource TextMutedBrush}"
-                                               Width="60" VerticalAlignment="Top" Margin="0,1,10,0" />
-                                    <TextBlock Grid.Column="1" TextWrapping="Wrap"
-                                               FontSize="{StaticResource FontSizeSmall}"
-                                               Foreground="{Binding Level, Converter={StaticResource LogLevelToBrush}}">
-                                        <TextBlock.Text>
-                                            <MultiBinding Converter="{StaticResource MaskIp}">
-                                                <Binding Path="Message" />
-                                                <Binding Path="DataContext.HideIps"
-                                                         RelativeSource="{RelativeSource AncestorType=Window}" />
-                                            </MultiBinding>
-                                        </TextBlock.Text>
-                                    </TextBlock>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                    <!-- ===== Activity tab ===== -->
+                    <!-- An explicit ScrollViewer with horizontal scrolling disabled, rather than a
+                         ListBox: it guarantees items are measured against the real viewport width.
+                         Measured against infinite width instead, TextWrapping and the star column
+                         both go inert and long messages are silently clipped mid-sentence — which
+                         matters when the message is a failed-to-block diagnostic. -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="{Binding IsChecked, ElementName=ActivityTab, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding Log}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding TimestampText}"
+                                                   FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="{StaticResource FontSizeTiny}"
+                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   Width="60" VerticalAlignment="Top" Margin="0,1,10,0" />
+                                        <TextBlock Grid.Column="1" TextWrapping="Wrap"
+                                                   FontSize="{StaticResource FontSizeSmall}"
+                                                   Foreground="{Binding Level, Converter={StaticResource LogLevelToBrush}}">
+                                            <TextBlock.Text>
+                                                <MultiBinding Converter="{StaticResource MaskIp}">
+                                                    <Binding Path="Message" />
+                                                    <Binding Path="DataContext.HideIps"
+                                                             RelativeSource="{RelativeSource AncestorType=Window}" />
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
             </DockPanel>
         </Border>
     </Grid>
